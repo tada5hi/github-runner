@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/tada5hi/github-runner/compare/v0.1.0...v0.1.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* bump actions/actions-runner from 2.338.2 to 2.339.0 ([#2](https://github.com/tada5hi/github-runner/issues/2)) ([5b134f1](https://github.com/tada5hi/github-runner/commit/5b134f13ca741e1affeb07de20eb4aa8f4011331))
+
 ## 0.1.0 (2026-11-09)
 
 
