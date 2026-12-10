@@ -1,5 +1,5 @@
 # The actions-runner image plus what CI on the nebula runners needs: libatomic1 (Node 26) and the GitHub CLI.
-FROM ghcr.io/actions/actions-runner:2.338.2
+FROM ghcr.io/actions/actions-runner:2.339.0
 
 LABEL org.opencontainers.image.source="https://github.com/tada5hi/github-runner"
 
