@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.1](https://github.com/tada5hi/github-runner/compare/v0.1.0...v0.1.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* bump actions/actions-runner from 2.338.2 to 2.339.0 ([#2](https://github.com/tada5hi/github-runner/issues/2)) ([5b134f1](https://github.com/tada5hi/github-runner/commit/5b134f13ca741e1affeb07de20eb4aa8f4011331))
+* bump actions/actions-runner from 2.339.0 to 2.339.1 ([#5](https://github.com/tada5hi/github-runner/issues/5)) ([1dac791](https://github.com/tada5hi/github-runner/commit/1dac79142eacddda120ad32d9b9ed9ffb33d9e77))
+* bump googleapis/release-please-action from 5.0.0 to 5.0.2 ([#4](https://github.com/tada5hi/github-runner/issues/4)) ([b8b5ccd](https://github.com/tada5hi/github-runner/commit/b8b5ccd2e4cddd835ef1bb6ea5949f89d3f539c4))
+
 ## 0.1.0 (2026-11-09)
 
 
