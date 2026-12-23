@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/tada5hi/github-runner/compare/v0.1.1...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* add g++ and make for native npm modules ([#8](https://github.com/tada5hi/github-runner/issues/8)) ([560bf0e](https://github.com/tada5hi/github-runner/commit/560bf0e835046a80f9f70a129fdc6d6c18c04eb2))
+
+
+### Bug Fixes
+
+* bump googleapis/release-please-action from 5.0.2 to 5.0.3 ([#6](https://github.com/tada5hi/github-runner/issues/6)) ([7f3e372](https://github.com/tada5hi/github-runner/commit/7f3e372820b51c7e91de9bb6bb3bc76534c62415))
+
 ## [0.1.1](https://github.com/tada5hi/github-runner/compare/v0.1.0...v0.1.1) (2026-12-17)
 
 
