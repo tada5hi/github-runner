@@ -1,6 +1,6 @@
 <svg width="960" height="540" viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="grd-title grd-desc">
     <title id="grd-title">How the github-runner image is built, used and kept current</title>
-    <desc id="grd-desc">The Dockerfile adds libatomic1 and GitHub CLI 2.103.3 to actions-runner 2.338.2. The image workflow builds it, checks both additions, and, when release-please creates a release, publishes ghcr.io/tada5hi/github-runner with the runner version as tag. A gha-runner-scale-set uses that tag on the runner and init-dind-externals containers. Each actions/runner release starts a 30-day window: Dependabot opens a pull request for the FROM line, merging it and then the release pull request publishes the new tag, and you update the tag in your deployment. After day 30 GitHub stops queuing jobs and they stay queued. A critical security update can stop queuing without that window.</desc>
+    <desc id="grd-desc">The Dockerfile adds libatomic1, g++, make and GitHub CLI 2.103.3 to actions-runner 2.338.2. The image workflow builds it, checks the additions, and, when release-please creates a release, publishes ghcr.io/tada5hi/github-runner with the runner version as tag. A gha-runner-scale-set uses that tag on the runner and init-dind-externals containers. Each actions/runner release starts a 30-day window: Dependabot opens a pull request for the FROM line, merging it and then the release pull request publishes the new tag, and you update the tag in your deployment. After day 30 GitHub stops queuing jobs and they stay queued. A critical security update can stop queuing without that window.</desc>
 
     <style>
         :root {
@@ -48,8 +48,8 @@
     <text class="sub" x="54" y="109">tarball, sha256 pinned</text>
 
     <rect class="card" x="36" y="136" width="240" height="66" rx="12" stroke="#D97706" stroke-width="1.5"/>
-    <text class="title" x="54" y="164">libatomic1</text>
-    <text class="sub" x="54" y="185">apt-get, Node 26 needs it</text>
+    <text class="title" x="54" y="164">libatomic1, g++, make</text>
+    <text class="sub" x="54" y="185">apt-get, for Node 26, node-gyp</text>
 
     <rect class="card" x="36" y="212" width="240" height="66" rx="12" stroke="#64748B" stroke-width="1.5"/>
     <text class="title code" x="54" y="240">actions-runner:2.338.2</text>
@@ -67,7 +67,7 @@
 
     <rect class="card" x="356" y="136" width="240" height="66" rx="12" stroke="#64748B" stroke-width="1.5"/>
     <text class="title" x="374" y="164">Check the additions</text>
-    <text class="sub code" x="374" y="185">gh, libatomic.so.1</text>
+    <text class="sub code" x="374" y="185">gh, libatomic, a compile</text>
 
     <rect class="card" x="356" y="212" width="240" height="66" rx="12" stroke="#0D9488" stroke-width="1.5"/>
     <text class="title" x="374" y="240">Publish</text>

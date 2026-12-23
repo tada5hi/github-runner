@@ -5,9 +5,9 @@
 <h1 align="center">github-runner</h1>
 
 <p align="center">
-    <b>The actions-runner image plus libatomic1 and the GitHub CLI, for self-hosted runners on actions-runner-controller.</b><br>
-    You stop adding an <code>apt-get</code> step for Node 26 and a <code>curl</code> and <code>jq</code> replacement for <code>gh api</code> to every workflow.<br>
-    The image tag is the runner version, and the two additions are all that changes.
+    <b>The actions-runner image plus libatomic1, a C++ compiler and the GitHub CLI, for self-hosted runners on actions-runner-controller.</b><br>
+    You stop adding an <code>apt-get</code> step for Node 26 or a native npm module and a <code>curl</code> and <code>jq</code> replacement for <code>gh api</code> to every workflow.<br>
+    The image tag is the runner version, and the additions are all that changes.
 </p>
 
 <p align="center">
@@ -30,22 +30,23 @@
 
 ## Why github-runner?
 
-The upstream image, `ghcr.io/actions/actions-runner`, is deliberately minimal. Two gaps show up as soon as your workflows expect what a GitHub-hosted runner has: Node 26 from `actions/setup-node` exits 127 with `error while loading shared libraries: libatomic.so.1`, and `gh` is absent.
+The upstream image, `ghcr.io/actions/actions-runner`, is deliberately minimal. Three gaps show up as soon as your workflows expect what a GitHub-hosted runner has: Node 26 from `actions/setup-node` exits 127 with `error while loading shared libraries: libatomic.so.1`, an `npm ci` that compiles a native module stops with `not found: make`, and `gh` is absent.
 
 | Concern | `actions-runner` | `github-runner` |
 |---|---|---|
 | **Node 26 from `actions/setup-node`** | Exits 127 until each workflow installs `libatomic1` with `apt-get` | `libatomic1` is in the image |
+| **Native npm modules (`node-gyp`)** | Stop with `not found: make` until each workflow installs a compiler | `g++` and `make` are in the image, `python3` is in the base |
 | **`gh` in a step** | Not installed, so each `gh api` call becomes `curl` and `jq` | GitHub CLI 2.103.3 is on the `PATH`, its tarball checked against a pinned sha256 |
 | **Image tag** | The runner version | The same runner version, taken from the `FROM` line |
-| **Anything else** | Nothing added | Nothing added: no `yq`, no language toolchains |
+| **Anything else** | Nothing added | Nothing added: no `yq`, no other language toolchains |
 
-GitHub-hosted runner images have both tools, but they are large VM images and not a container you can pull. If your jobs run on GitHub-hosted runners, you do not need this image.
+GitHub-hosted runner images have all of them, but they are large VM images and not a container you can pull. If your jobs run on GitHub-hosted runners, you do not need this image.
 
 The same job on both images:
 
 ```yaml
 # ghcr.io/actions/actions-runner
-- run: sudo apt-get update && sudo apt-get install -y libatomic1
+- run: sudo apt-get update && sudo apt-get install -y g++ libatomic1 make
 - uses: actions/setup-node@v7
   with:
       node-version: 26
@@ -67,7 +68,7 @@ The same job on both images:
 ```
 
 <p align="center">
-    <img src="./.github/assets/build.svg" alt="The Dockerfile adds libatomic1 and GitHub CLI 2.103.3 to actions-runner 2.338.2. The image workflow builds it, checks both additions, and, when release-please creates a release, publishes ghcr.io/tada5hi/github-runner with the runner version as tag. A gha-runner-scale-set uses that tag on the runner and init-dind-externals containers. Each actions/runner release starts a 30-day window: Dependabot opens a pull request for the FROM line, merging it and then the release pull request publishes the new tag, and you update the tag in your deployment. After day 30 GitHub stops queuing jobs and they stay queued. A critical security update can stop queuing without that window." width="100%" />
+    <img src="./.github/assets/build.svg" alt="The Dockerfile adds libatomic1, g++, make and GitHub CLI 2.103.3 to actions-runner 2.338.2. The image workflow builds it, checks the additions, and, when release-please creates a release, publishes ghcr.io/tada5hi/github-runner with the runner version as tag. A gha-runner-scale-set uses that tag on the runner and init-dind-externals containers. Each actions/runner release starts a 30-day window: Dependabot opens a pull request for the FROM line, merging it and then the release pull request publishes the new tag, and you update the tag in your deployment. After day 30 GitHub stops queuing jobs and they stay queued. A critical security update can stop queuing without that window." width="100%" />
 </p>
 
 ## Usage
@@ -78,11 +79,11 @@ The image is public and needs no pull secret:
 docker pull ghcr.io/tada5hi/github-runner:2.338.2
 ```
 
-To see both additions, run the check the build runs:
+To see the additions, run the check the build runs:
 
 ```bash
 docker run --rm --entrypoint sh ghcr.io/tada5hi/github-runner:2.338.2 \
-    -c 'gh --version && ldconfig -p | grep libatomic.so.1'
+    -c 'gh --version && ldconfig -p | grep libatomic.so.1 && python3 --version && make --version && echo "int main() {}" | g++ -x c++ -o /tmp/a - && /tmp/a'
 ```
 
 ### With actions-runner-controller
@@ -160,15 +161,16 @@ template:
 |---|---|---|
 | Runner and its base | 2.338.2 | `FROM ghcr.io/actions/actions-runner:2.338.2` |
 | `libatomic1` | Whatever the base image's Ubuntu ships at build time | `apt-get`, not pinned |
+| `g++`, `make` | Whatever the base image's Ubuntu ships at build time | `apt-get`, not pinned |
 | GitHub CLI | 2.103.3, in `/usr/local/bin` | Release tarball, sha256 pinned in the `Dockerfile` |
 
-The container runs as user `runner`. From the base image you also get `git`, `curl`, `jq`, `unzip`, `sudo` (passwordless for `runner`), and the Docker CLI with `buildx`.
+The container runs as user `runner`. From the base image you also get `git`, `curl`, `jq`, `python3`, `unzip`, `sudo` (passwordless for `runner`), and the Docker CLI with `buildx`.
 
 ## How it is built
 
 The workflow in [`.github/workflows/image.yml`](.github/workflows/image.yml) runs on a GitHub-hosted runner:
 
-| Event | Build | Check `gh --version` and `libatomic.so.1` | release-please | Publish |
+| Event | Build | Check the additions | release-please | Publish |
 |---|---|---|---|---|
 | Push to `main` | Yes | Yes | Yes | Only when this push creates a release |
 | Manual run (`workflow_dispatch`) | Yes | Yes | No | No |
@@ -202,5 +204,5 @@ curl -fsSL https://github.com/cli/cli/releases/download/v2.103.3/gh_2.103.3_chec
 - **A critical security update has no 30 days.** GitHub does not queue jobs for a runner until a required critical security update is applied, so the same steps can be urgent.
 - **A tag can be replaced.** Every release pushes to the runner version tag, so a release on the same runner version, such as a `GH_VERSION` bump, overwrites the existing tag. A node that already pulled it keeps its copy unless the pod uses `imagePullPolicy: Always`. Pin the digest if you need a fixed image.
 - **amd64 only.** The `Dockerfile` downloads the `linux_amd64` CLI tarball and the workflow builds one platform.
-- **Nothing beyond the two additions.** There is no `yq` and there are no language toolchains. Jobs that need more install it themselves.
+- **Nothing beyond the additions.** There is no `yq` and there is no other language toolchain. Jobs that need more install it themselves.
 - **The image is not a security boundary.** Docker-in-Docker runners run the `dind` container privileged, which is a property of your deployment and not of this image. Treat a job on such a runner as having control of the node.
