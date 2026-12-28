@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/tada5hi/github-runner/compare/v0.2.0...v0.2.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* bump googleapis/release-please-action from 5.0.3 to 5.0.4 ([#9](https://github.com/tada5hi/github-runner/issues/9)) ([f9e1893](https://github.com/tada5hi/github-runner/commit/f9e18936419054247fbca8fa41ead25420dad0a4))
+
 ## [0.2.0](https://github.com/tada5hi/github-runner/compare/v0.1.1...v0.2.0) (2026-12-23)
 
 
